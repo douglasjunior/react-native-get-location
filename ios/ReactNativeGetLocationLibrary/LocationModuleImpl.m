@@ -58,6 +58,8 @@
     double _timeout;
     CLLocationManager *_manager;
     NSTimer *_timer;
+    BOOL _authorizationRequested; // the prompt was requested once for this request
+    BOOL _started;                // updates were started (an authorized status was handled)
     RCTPromiseResolveBlock _resolve;
     RCTPromiseRejectBlock _reject;
     void (^_completion)(RNGLLocationRequest *);
@@ -189,7 +191,19 @@
             break;
         }
         case kCLAuthorizationStatusNotDetermined: {
-            // The prompt result arrives through locationManagerDidChangeAuthorization:.
+            if (_started) {
+                // The grant was revoked while the request was waiting for a fix, e.g. an
+                // "Allow Once" grant that expired after the app left the foreground. Do not show
+                // a prompt the app did not ask for; end the request as unauthorized.
+                [self rejectWithCode:@"UNAUTHORIZED" message:@"Location permission denied by the user" error:nil];
+                break;
+            }
+            if (_authorizationRequested) {
+                break; // already prompted; keep waiting for the user's answer
+            }
+            // At most one prompt per request. The prompt result arrives through
+            // locationManagerDidChangeAuthorization:.
+            _authorizationRequested = YES;
             NSLog(@"[locationManager requestWhenInUseAuthorization]");
             [_manager requestWhenInUseAuthorization];
             break;
@@ -207,6 +221,7 @@
 - (void)startUpdatingLocation {
     NSLog(@"[locationManager startUpdatingLocation]");
     [_manager startUpdatingLocation];
+    _started = YES;
     
     // One timer per request: a further authorized callback for the same manager
     // (e.g. WhenInUse -> Always) must not restart the timeout.
