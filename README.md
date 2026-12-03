@@ -383,7 +383,7 @@ When a position request fails, the promise rejects with a `LocationError` contai
 | `CANCELLED` | `"Location cancelled by user or by another request"` | A new `getCurrentPosition` call was triggered before the previous one completed. Avoid duplicate simultaneous requests. |
 | `UNAVAILABLE` | `"Location service is disabled or unavailable"` | Location services / GPS hardware are turned off in system settings or unavailable on the device. Prompt user to turn location services on. |
 | `TIMEOUT` | `"Location timed out"` | The device could not acquire a satellite or network fix within the configured `timeout` window. Increase timeout or toggle `enableHighAccuracy`. |
-| `UNAUTHORIZED` | `"Location permission denied by the user"` | The user denied location permissions. Use `GetLocation.openSettings()` to guide the user to the app permissions settings screen. |
+| `UNAUTHORIZED` | `"Location permission denied by the user"` | The user denied location permissions. On iOS, also returned when a temporary "Allow Once" grant expires while the request is pending. Use `GetLocation.openSettings()` to guide the user to the app permissions settings screen. |
 
 ---
 
